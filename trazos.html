@@ -1,0 +1,79 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>TALLER AGF · Muestrario de trazos</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--papel:#F5F5F5;--tinta:#231F20;--gris:#6B6B6B;--linea:#E3E3E3}*{box-sizing:border-box;margin:0;padding:0;touch-action:manipulation}html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{font:400 13.5px/1.4 Inter,system-ui,sans-serif;color:var(--tinta);background:var(--papel);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;display:grid;grid-template:auto 1fr auto/236px 1fr}
+button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:2px solid var(--tinta);outline-offset:2px}
+header{grid-column:1/3;background:#fff;border-bottom:1px solid var(--linea);padding:12px 18px;display:flex;align-items:center;gap:14px}header b{font-weight:500}header span{color:var(--gris);font-size:12px}header div{margin-left:auto;display:flex;gap:6px}.b{border:1px solid var(--linea);background:#fff;border-radius:10px;padding:8px 13px;white-space:nowrap}.b.on{background:var(--tinta);border-color:var(--tinta);color:#fff}
+#lis{overflow:auto;background:#fff;border-right:1px solid var(--linea);padding:6px}#lis button{display:block;width:100%;border:1.5px solid transparent;background:none;border-radius:12px;padding:5px 8px 3px;text-align:left}#lis button.on{border-color:var(--tinta)}#lis canvas{width:204px;height:40px;display:block}#lis span{display:flex;gap:7px}#lis i{font-style:normal;color:var(--gris);min-width:16px}
+#hoja{position:relative;background:#FDFDFC;overflow:hidden;cursor:crosshair;touch-action:none}#hoja canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;pointer-events:none}#ayu{position:absolute;inset:0;display:grid;place-items:center;color:#A5A5A5;font-size:19px;font-weight:300;pointer-events:none;text-align:center;line-height:1.6}
+footer{grid-column:1/3;background:#fff;border-top:1px solid var(--linea);padding:10px 18px calc(10px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:22px;flex-wrap:wrap}#cols{display:flex;gap:9px;align-items:center}#cols .c{width:34px;height:34px;border-radius:50%;border:1px solid var(--linea)}#cols .c.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--tinta)}#cols .b{margin-left:6px}label{font-size:12px;color:var(--gris);display:block}input[type=range]{accent-color:#231F20;width:140px;display:block;height:22px}
+#pc{position:fixed;left:18px;bottom:76px;width:280px;background:#fff;border:1px solid var(--linea);border-radius:14px;box-shadow:0 10px 30px -14px rgba(35,31,32,.45);padding:14px;display:none;z-index:5}#pc.ve{display:block}#pc p{font-size:12px;color:var(--gris);margin-bottom:10px}#sv,#hu{position:relative;touch-action:none;border-radius:10px;cursor:crosshair}#sv{height:170px;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,var(--h))}#hu{height:28px;margin:12px 0;background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)}#sv b,#hu b{position:absolute;width:26px;height:26px;margin:-13px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.4);pointer-events:none}#hu b{top:50%}.der{display:flex;justify-content:space-between}
+</style></head><body>
+<header><b>Muestrario de trazos</b><span>Elige un número y dibuja en la hoja. Presiona suave y fuerte.</span><div><button class="b" id="bZ" onclick="lupa()">Acercar</button><button class="b" onclick="quita()">Deshacer</button><button class="b" onclick="limpia()">Limpiar</button></div></header>
+<div id="lis"></div><div id="hoja"><canvas id="fij"></canvas><canvas id="viv"></canvas><div id="ayu">Dibuja aquí con el Apple Pencil<br>Inclínalo para sombrear</div></div>
+<footer><div id="cols"></div><div><label for="gG">Grosor</label><input type="range" id="gG" min="0" max="100" value="50"></div><div><label for="gS">Sensibilidad a la presión</label><input type="range" id="gS" min="0" max="100" value="50"></div></footer>
+<div id="pc"><p>Arrastra para cambiar el color elegido. Se guarda en este equipo.</p><div id="sv"><b></b></div><div id="hu"><b></b></div><div class="der"><button class="b" onclick="fabrica()">Restaurar los 12</button><button class="b on" onclick="cambia()">Listo</button></div></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),lim=(a,x,b)=>x<a?a:x>b?b:x;
+/* d grosor · i0 intensidad mínima · so suavidad del grano (chico = más grano) · gs tamaño del grano · bo borde (1 duro, 0 difuminado) · wp cuánto engorda con la presión · ti sombreado al inclinar · a0,a1 color con poca y con mucha presión */
+const T=[
+['Mina fina 0.5',{d:1.5,i0:.35,so:2.2,gs:.5,bo:.7,wp:.2,ti:0,a0:.05,a1:.9}],
+['Grafito HB',{d:2.4,i0:.36,so:1.3,gs:.5,bo:.4,wp:.35,ti:5,a0:0,a1:.8}],
+['Grafito 2B',{d:3.6,i0:.36,so:1,gs:.5,bo:.35,wp:.5,ti:6,a0:0,a1:.88}],
+['Grafito 6B',{d:5.5,i0:.34,so:.85,gs:.55,bo:.35,wp:.6,ti:6,a0:.02,a1:.93}],
+['Lápiz carbón',{d:7,i0:.32,so:.6,gs:.6,bo:.45,wp:.6,ti:5,a0:.12,a1:.88}],
+['Carbón en vara',{d:16,i0:.3,so:.5,gs:.7,bo:.6,wp:.4,ti:2.5,a0:.15,a1:.85}],
+['Carbón difuminado',{d:30,i0:.22,so:2.4,gs:.6,bo:0,wp:.4,ti:2,a0:0,a1:.85}],
+['Lápiz de color',{d:3.8,i0:.36,so:.9,gs:.55,bo:.5,wp:.3,ti:5,a0:.08,a1:.8}],
+['Pastel',{d:20,i0:.32,so:.75,gs:.85,bo:.4,wp:.3,ti:2,a0:.25,a1:.72}],
+['Plumón',{d:14,i0:.2,so:9,gs:.6,bo:.9,wp:.15,ti:0,a0:0,a1:.72}]];
+/* Poro del papel: ruido parejo; el valor dice qué tan hondo es cada punto */
+const N=512,GR=(()=>{let s=77;const R=()=>(s=s*16807%2147483647)/2147483647,g=new Float32Array(N*N);for(const[c,w]of[[1,.36],[2,.36],[4,.14],[16,.08],[64,.06]]){const n=N/c,r=Float32Array.from({length:n*n},R);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const a=x/c,b=y/c,i=a|0,j=b|0,u=a-i,v=b-j,I=(i+1)%n,J=(j+1)%n;g[y*N+x]+=w*((r[j*n+i]*(1-u)+r[j*n+I]*u)*(1-v)+(r[J*n+i]*(1-u)+r[J*n+I]*u)*v)}}const o=Float32Array.from(g).sort(),m=new Float32Array(1024);for(let i=0;i<1024;i++)m[i]=o[i*256];for(let i=0;i<g.length;i++){let a=0,b=1023;while(a<b){const c=(a+b+1)>>1;if(m[c]<=g[i])a=c;else b=c-1}g[i]=a/1023}return g})();
+/* Lienzo de un trazo: guarda intensidad por punto y la pasa por el poro del papel. V: origen y escala; se vuelve a calcular en cada acercamiento, por eso no se ve borroso */
+class Hoja{constructor(c){this.c=c;this.x=c.getContext('2d',{willReadFrequently:true})}
+ med(w,h){this.c.width=w;this.c.height=h;this.W=w;this.H=h;this.b=new Float32Array(w*h);this.nada()}
+ nada(){this.r=[1e9,1e9,-1,-1]}
+ empieza(st,V){this.st=st;this.t=T[st.k][1];this.V=V;this.o=0;this.q=null;this.n=0;this.s=st.s||1;this.nada();this.u=[1e9,1e9,-1,-1]}
+ sello(x,y,pr,inc){const{t,V,W,H,b}=this,az=this.s=this.s*16807%2147483647,j=az/2147483647-.5,I=(t.i0+(1-t.i0)*pr)*(1+j*.14)*(1-inc*.45),r=this.st.g*t.d/2*(1-t.wp+t.wp*pr*1.6)*(1+t.ti*inc)*V.s,R=Math.max(r,.55),X=(x-V.x)*V.s+j*r*.12,Y=(y-V.y)*V.s,x0=Math.max(0,Math.floor(X-R-1)),x1=Math.min(W-1,Math.ceil(X+R+1)),y0=Math.max(0,Math.floor(Y-R-1)),y1=Math.min(H-1,Math.ceil(Y+R+1));if(x0>x1||y0>y1)return;const bo=inc>.2?t.bo*.4:t.bo,f=r<.55?r/.55:1;
+  for(let v=y0;v<=y1;v++){const dy=v-Y;for(let i=x0;i<=x1;i++){const dx=i-X,d=Math.sqrt(dx*dx+dy*dy),aa=R-d+.5;if(aa<=0)continue;const q=d/R;let e=q<=bo?1:1-(q-bo)/(1-bo+.001);e=e<0?0:e*(2-e);if(bo>.3&&e<.25)e=.25;const z=I*f*e*(aa<1?aa:1),k=v*W+i;if(z>b[k])b[k]=z}}
+  const u=this.u;if(x0<u[0])u[0]=x0;if(y0<u[1])u[1]=y0;if(x1>u[2])u[2]=x1;if(y1>u[3])u[3]=y1}
+ tramo(a,c,b){const L=Math.hypot(c[0]-a[0],c[1]-a[1])+Math.hypot(b[0]-c[0],b[1]-c[1]);if(!L)return;const pa=Math.max(.35,this.st.g*this.t.d*.11);let s=this.o;while(s<=L){const m=s/L,n=1-m,w=k=>a[k]*n*n+2*c[k]*n*m+b[k]*m*m;this.sello(w(0),w(1),w(2),w(3));s+=pa*(1+this.t.ti*w(3)*.5)}this.o=s-L}
+ punto(i){const p=this.st.p,md=(a,b)=>a.map((v,k)=>(v+b[k])/2);if(i===0){this.sello(...p[0]);return}const a=i===1?p[0]:md(p[i-2],p[i-1]);this.tramo(a,p[i-1],md(p[i-1],p[i]))}
+ fin(){const p=this.st.p,n=p.length;if(n>1){const a=p[n-2].map((v,k)=>(v+p[n-1][k])/2);this.tramo(a,a,p[n-1])}}
+ vuelca(){const u=this.u;if(u[2]<0)return;const{t,V,W,b}=this,w=u[2]-u[0]+1,h=u[3]-u[1]+1,im=this.x.createImageData(w,h),D=im.data,c=this.st.c,cr=parseInt(c.substr(1,2),16),cg=parseInt(c.substr(3,2),16),cb=parseInt(c.substr(5,2),16),es=1/(V.s*t.gs*V.b),ga=N*64;
+  for(let v=0;v<h;v++){const gy=((v+u[1])/V.s+V.y)/(t.gs*V.b)+ga,gj=Math.floor(gy),fy=gy-gj,j0=(gj&511)*N,j1=((gj+1)&511)*N;for(let i=0;i<w;i++){const I=b[(v+u[1])*W+i+u[0]];if(!I)continue;const gx=(i+u[0])*es+V.x/(t.gs*V.b)+ga,gi=Math.floor(gx),fx=gx-gi,i0=gi&511,i1=(gi+1)&511,H=(GR[j0+i0]*(1-fx)+GR[j0+i1]*fx)*(1-fy)+(GR[j1+i0]*(1-fx)+GR[j1+i1]*fx)*fy;let q=(I*(1+t.so)-H)/t.so;if(q<=0)continue;if(q>1)q=1;const k=(v*w+i)*4;D[k]=cr;D[k+1]=cg;D[k+2]=cb;D[k+3]=255*q*(t.a0+t.a1*(I>1?1:I))}}
+  this.x.putImageData(im,u[0],u[1]);const r=this.r;if(u[0]<r[0])r[0]=u[0];if(u[1]<r[1])r[1]=u[1];if(u[2]>r[2])r[2]=u[2];if(u[3]>r[3])r[3]=u[3];this.u=[1e9,1e9,-1,-1]}
+ pasa(x){const r=this.r;if(r[2]<0)return;const w=r[2]-r[0]+1,h=r[3]-r[1]+1;x.drawImage(this.c,r[0],r[1],w,h,r[0],r[1],w,h);this.borra()}
+ borra(){const r=this.r;if(r[2]<0)return;const w=r[2]-r[0]+1;for(let y=r[1];y<=r[3];y++)this.b.fill(0,y*this.W+r[0],y*this.W+r[0]+w);this.x.clearRect(r[0],r[1],w,r[3]-r[1]+1);this.nada()}
+ todo(st,V,x){this.empieza(st,V);for(let i=0;i<st.p.length;i++)this.punto(i);this.fin();this.vuelca();this.pasa(x)}}
+/* Colores: 12, cada quien los suyos; el lienzo leerá los mismos */
+const BAS=['#231F20','#6B6B6B','#B9B4AC','#A8412E','#D08A3E','#E3C04B','#7E8F4E','#4F6B4A','#3E8C8C','#2F5D8A','#6A4C7D','#C9A78A'];let CO=BAS.slice(),ci=0;try{const x=JSON.parse(localStorage.getItem('lienzo-colores'));if(Array.isArray(x)&&x.length===12&&x.every(c=>/^#[0-9A-F]{6}$/i.test(c)))CO=x}catch(e){}
+const guardaC=()=>{try{localStorage.setItem('lienzo-colores',JSON.stringify(CO))}catch(e){}};
+let HS=[0,0,0];const aHex=([h,s,v])=>'#'+[5,3,1].map(n=>{const k=(n+h/60)%6;return Math.round((v-v*s*Math.max(0,Math.min(k,4-k,1)))*255).toString(16).padStart(2,'0')}).join('').toUpperCase(),aHsv=x=>{const[r,g,b]=[1,3,5].map(i=>parseInt(x.substr(i,2),16)/255),v=Math.max(r,g,b),d=v-Math.min(r,g,b);return[d?((v===r?(g-b)/d:v===g?2+(b-r)/d:4+(r-g)/d)*60+360)%360:HS[0],v?d/v:0,v]};
+function pintaCo(){$('#cols').innerHTML=CO.map((c,i)=>`<button class="c ${i===ci?'on':''}" style="background:${c}" aria-label="Color ${i+1}" onclick="elige(${i})"></button>`).join('')+`<button class="b ${$('#pc').classList.contains('ve')?'on':''}" onclick="cambia()">Cambiar color</button>`}
+function elige(i){ci=i;HS=aHsv(CO[i]);pintaCo();verC();muestras()}function cambia(){$('#pc').classList.toggle('ve');HS=aHsv(CO[ci]);pintaCo();verC()}function fabrica(){CO=BAS.slice();guardaC();elige(ci)}
+function verC(){$('#pc').style.setProperty('--h',aHex([HS[0],1,1]));$('#sv b').style.cssText=`left:${HS[1]*100}%;top:${(1-HS[2])*100}%;background:${CO[ci]}`;$('#hu b').style.cssText=`left:${HS[0]/3.6}%;background:${aHex([HS[0],1,1])}`}
+const arr=(e,fn)=>{let on=0;const g=v=>{const r=e.getBoundingClientRect();fn(lim(0,(v.clientX-r.left)/r.width,1),lim(0,(v.clientY-r.top)/r.height,1));CO[ci]=aHex(HS);$('#cols').children[ci].style.background=CO[ci];verC()};e.onpointerdown=v=>{try{e.setPointerCapture(v.pointerId)}catch(x){}on=1;g(v)};e.onpointermove=v=>{if(on)g(v)};e.onpointerup=e.onpointercancel=()=>{if(on){on=0;guardaC();muestras()}};e.addEventListener('touchstart',v=>v.preventDefault(),{passive:false})};
+arr($('#sv'),(x,y)=>{HS[1]=x;HS[2]=1-y});arr($('#hu'),x=>{HS[0]=x*359.9;if(HS[1]<.05)HS[1]=.8;if(HS[2]<.15)HS[2]=.8});
+/* Lista: cada muestra va de presión suave a fuerte */
+let k=2;const DP=Math.min(devicePixelRatio||1,2),grosor=()=>3**($('#gG').value/50-1);
+function pintaL(){$('#lis').innerHTML=T.map((t,i)=>`<button data-k="${i}" class="${i===k?'on':''}" onclick="k=${i};marca()"><span><i>${i+1}</i>${t[0]}</span><canvas width="${204*DP}" height="${40*DP}"></canvas></button>`).join('');muestras()}
+const marca=()=>document.querySelectorAll('#lis button').forEach(b=>b.classList.toggle('on',+b.dataset.k===k));
+const tmp=new Hoja(document.createElement('canvas'));tmp.med(204*DP,40*DP);
+function muestras(){document.querySelectorAll('#lis canvas').forEach((c,i)=>{const p=[];for(let j=0;j<=40;j++)p.push([12+j*4.5,20-Math.sin(j/40*6.28)*8,.04+j/40*.96,0]);const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);tmp.todo({k:i,c:CO[ci],g:Math.min(1,22/T[i][1].d),p,s:5},{x:0,y:0,s:DP,b:1},x)})}
+/* Dibujar */
+let S=[],V={x:0,y:0,s:DP,b:1},z=1,act=null,W=0,H=0;const hoja=$('#hoja'),fij=$('#fij'),fx=fij.getContext('2d'),viv=new Hoja($('#viv'));
+function tam(){const r=hoja.getBoundingClientRect();W=Math.round(r.width*DP);H=Math.round(r.height*DP);fij.width=W;fij.height=H;viv.med(W,H);rehaz()}
+function numero(s,i){if(i&&S[i-1].k===s.k)return;const p=s.p[0];fx.font=`${11*DP}px Inter,sans-serif`;fx.fillStyle='#A5A5A5';fx.fillText(s.k+1,(p[0]-V.x)*V.s-16*DP,(p[1]-V.y)*V.s-9*DP)}
+function rehaz(){fx.clearRect(0,0,W,H);S.forEach((s,i)=>{viv.todo(s,V,fx);numero(s,i)});$('#ayu').style.display=S.length?'none':''}
+const quita=()=>{S.pop();rehaz()},limpia=()=>{S=[];z=1;V={x:0,y:0,s:DP,b:1};$('#bZ').textContent='Acercar';rehaz()};
+function lupa(){const cx=V.x+W/2/V.s,cy=V.y+H/2/V.s;let c=[cx,cy];const u=S[S.length-1];if(z===1&&u)c=u.p[u.p.length>>1];z=z===1?3:z===3?8:1;V=z===1?{x:0,y:0,s:DP,b:1}:{x:c[0]-W/2/(DP*z),y:c[1]-H/2/(DP*z),s:DP*z,b:1};$('#bZ').textContent=z===1?'Acercar':z===3?'Acercado 3×':'Acercado 8×';rehaz()}
+for(const e of['touchstart','touchmove','touchend'])hoja.addEventListener(e,v=>v.preventDefault(),{passive:false});
+let pen=false,pid=null;const lee=e=>{const r=hoja.getBoundingClientRect(),x=(e.clientX-r.left)*DP/V.s+V.x,y=(e.clientY-r.top)*DP/V.s+V.y;let pr=.5,inc=0;if(e.pointerType==='pen'){pr=lim(0,e.pressure*2.6**($('#gS').value/50),1)**.85;inc=lim(0,(Math.hypot(e.tiltX||0,e.tiltY||0)-48)/16,1)}return[x,y,pr,inc]};
+hoja.addEventListener('pointerdown',e=>{if(e.pointerType==='pen')pen=true;else if(pen&&e.pointerType==='touch')return;if(pid!==null&&e.pointerType!=='pen')return;if(act)termina();$('#pc').classList.remove('ve');pintaCo();try{hoja.setPointerCapture(e.pointerId)}catch(x){}pid=e.pointerId;const p=lee(e);if(e.pointerType==='pen')p[2]*=.6;act={k,c:CO[ci],g:grosor()/z,p:[p],s:1+S.length*7919+k};viv.empieza(act,V);viv.punto(0);viv.vuelca();$('#ayu').style.display='none'});
+hoja.addEventListener('pointermove',e=>{if(!act||e.pointerId!==pid)return;const L=e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e];for(const c of L){const l=act.p[act.p.length-1],q=lee(c),n=[l[0]+(q[0]-l[0])*.7,l[1]+(q[1]-l[1])*.7,l[2]+(q[2]-l[2])*.35,l[3]+(q[3]-l[3])*.3];if(Math.hypot(n[0]-l[0],n[1]-l[1])*z<.8)continue;act.p.push(n);viv.punto(act.p.length-1)}viv.vuelca()});
+function termina(){viv.fin();viv.vuelca();viv.pasa(fx);S.push(act);numero(act,S.length-1);act=null;pid=null}
+for(const t of['pointerup','pointercancel'])hoja.addEventListener(t,e=>{if(act&&e.pointerId===pid)termina()});
+let tr;addEventListener('resize',()=>{clearTimeout(tr);tr=setTimeout(tam,150)});HS=aHsv(CO[0]);pintaCo();pintaL();tam();
+</script></body></html>
